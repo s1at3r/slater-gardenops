@@ -7,7 +7,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 COPY pyproject.toml ./
 COPY app ./app
-RUN pip install . && useradd --create-home --uid 10001 gardenops
+# Make the source world-readable: files checked out with owner-only permissions
+# (e.g. 0600) would otherwise be unreadable by the non-root runtime user.
+RUN chmod -R a+rX /app \
+    && pip install . \
+    && useradd --create-home --uid 10001 gardenops
 USER gardenops
 
 EXPOSE 8000
