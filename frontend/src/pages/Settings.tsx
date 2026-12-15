@@ -88,7 +88,10 @@ function CropLibrary() {
     id: 0, name: "", variety: null, family: null, sow_method: "direct", days_to_maturity: 60,
     start_indoors_weeks_before_frost: null, plant_out_weeks_from_frost: 0, spacing_in: null,
     water_in_per_week: 1, frost_tolerant: false, notes: null,
+    rows_per_bed: null, germination_pct: null, min_soil_temp_c: null, gdd_base_c: null,
+    gdd_to_maturity: null, seed_life_years: null, min_stock_seeds: null,
   };
+  const optNum = (v: string) => (v === "" ? null : Number(v));
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -133,6 +136,14 @@ function CropLibrary() {
           <label>Spacing (in)<input type="number" step="any" value={editing.spacing_in ?? ""} onChange={(e) => set("spacing_in", e.target.value === "" ? null : Number(e.target.value))} /></label>
           <label>Water (in/week)<input type="number" step="0.1" value={editing.water_in_per_week ?? ""} onChange={(e) => set("water_in_per_week", e.target.value === "" ? null : Number(e.target.value))} /></label>
           <label className="check"><input type="checkbox" checked={editing.frost_tolerant} onChange={(e) => set("frost_tolerant", e.target.checked)} /> Frost tolerant</label>
+          <h3 className="wide">Market garden</h3>
+          <label>Rows per bed<input type="number" min="1" max="12" value={editing.rows_per_bed ?? ""} onChange={(e) => set("rows_per_bed", optNum(e.target.value))} /></label>
+          <label>Germination (%)<input type="number" min="1" max="100" value={editing.germination_pct ?? ""} onChange={(e) => set("germination_pct", optNum(e.target.value))} placeholder="80" /></label>
+          <label>Min soil temp (°C)<input type="number" step="0.5" value={editing.min_soil_temp_c ?? ""} onChange={(e) => set("min_soil_temp_c", optNum(e.target.value))} /></label>
+          <label>Degree-day base (°C)<input type="number" step="0.1" value={editing.gdd_base_c ?? ""} onChange={(e) => set("gdd_base_c", optNum(e.target.value))} placeholder="10" /></label>
+          <label>Seed life (years)<input type="number" min="0" max="50" value={editing.seed_life_years ?? ""} onChange={(e) => set("seed_life_years", optNum(e.target.value))} /></label>
+          <label>Keep at least (seeds)<input type="number" min="0" value={editing.min_stock_seeds ?? ""} onChange={(e) => set("min_stock_seeds", optNum(e.target.value))} placeholder="Reorder point" /></label>
+          <label>Degree days to harvest (°C-days)<input type="number" min="1" value={editing.gdd_to_maturity ?? ""} onChange={(e) => set("gdd_to_maturity", optNum(e.target.value))} placeholder="From seed catalog" /></label>
           <div className="actions">
             <button type="submit" className="primary">Save crop</button>
             <button type="button" onClick={() => setEditing(null)}>Cancel</button>
@@ -143,7 +154,7 @@ function CropLibrary() {
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Crop</th><th>Method</th><th>Days</th><th>Indoors</th><th>Plant out</th><th>Spacing</th><th /></tr>
+            <tr><th>Crop</th><th>Method</th><th>Days</th><th>Indoors</th><th>Plant out</th><th>Spacing</th><th>Rows</th><th>Min soil</th><th /></tr>
           </thead>
           <tbody>
             {crops.data?.map((c) => (
@@ -154,6 +165,8 @@ function CropLibrary() {
                 <td>{c.start_indoors_weeks_before_frost != null ? `${c.start_indoors_weeks_before_frost} wk before` : "—"}</td>
                 <td>{c.plant_out_weeks_from_frost === 0 ? "At frost" : `${Math.abs(c.plant_out_weeks_from_frost)} wk ${c.plant_out_weeks_from_frost < 0 ? "before" : "after"}`}</td>
                 <td>{c.spacing_in ? `${c.spacing_in}"` : "—"}</td>
+                <td>{c.rows_per_bed ?? "—"}</td>
+                <td>{c.min_soil_temp_c != null ? `${c.min_soil_temp_c}°C` : "—"}</td>
                 <td><button onClick={() => setEditing(c)}>Edit</button></td>
               </tr>
             ))}

@@ -5,16 +5,20 @@ import { Beds } from "./pages/Beds";
 import { Care } from "./pages/Care";
 import { Dashboard } from "./pages/Dashboard";
 import { Greenhouse } from "./pages/Greenhouse";
+import { Harvests } from "./pages/Harvests";
 import { Planner } from "./pages/Planner";
+import { Seeds } from "./pages/Seeds";
 import { Settings } from "./pages/Settings";
 import { Weather } from "./pages/Weather";
 
 const PAGES = [
   { id: "dashboard", title: "Dashboard", icon: "🏡" },
-  { id: "beds", title: "Beds", icon: "🪴" },
+  { id: "beds", title: "Fields & beds", icon: "🪴" },
   { id: "planner", title: "Crop planner", icon: "🗓️" },
+  { id: "seeds", title: "Seed inventory", icon: "🫘" },
+  { id: "harvests", title: "Harvests", icon: "🧺" },
   { id: "care", title: "Water & feed", icon: "💧" },
-  { id: "weather", title: "Weather", icon: "🌦️" },
+  { id: "weather", title: "Weather & field", icon: "🌦️" },
   { id: "greenhouse", title: "Greenhouse", icon: "🌡️" },
   { id: "settings", title: "Settings", icon: "⚙️" },
 ] as const;
@@ -39,7 +43,7 @@ export function App() {
 
   return (
     <div className="app">
-      <nav className="sidebar">
+      <nav className="sidebar no-print">
         <div className="brand">
           <span>🌱</span>
           <div>
@@ -57,7 +61,7 @@ export function App() {
         </a>
       </nav>
       <main>
-        <header>
+        <header className="no-print">
           <h1>{title}</h1>
         </header>
         {profile.error && (
@@ -68,6 +72,8 @@ export function App() {
         {page === "dashboard" && <Dashboard profile={profile.data} />}
         {page === "beds" && <Beds />}
         {page === "planner" && <Planner profile={profile.data} />}
+        {page === "seeds" && <Seeds />}
+        {page === "harvests" && <Harvests />}
         {page === "care" && <Care />}
         {page === "weather" && <Weather />}
         {page === "greenhouse" && <Greenhouse profile={profile.data} />}

@@ -184,3 +184,74 @@ button.danger { color: var(--danger); }
 .tl-harvest, .legend i.harvest { position: absolute; top: -2px; width: 6px; height: 18px; margin-left: -3px; border-radius: 3px; background: #d97706; }
 .legend i.harvest { position: static; margin: 0; height: 12px; }
 .tl-today { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--danger); }
+
+/* ---------- Fields & beds ---------- */
+.block { border-top: 1px solid var(--line); padding-top: 0.75rem; margin-top: 0.75rem; }
+.block h3 { margin: 0; }
+.usage { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.usage-bar { display: inline-block; width: 70px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.usage-bar.wide { width: 140px; }
+.usage-bar i { display: block; height: 100%; background: var(--leaf-2); }
+.bed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.4rem; margin: 0.5rem 0; }
+.bed-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 0.05rem; text-align: left; padding: 0.4rem 0.55rem; }
+.bed-chip.planted { border-color: var(--leaf-2); background: color-mix(in srgb, var(--leaf-2) 10%, var(--panel)); }
+.bed-chip .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+
+/* ---------- Weather & field ---------- */
+.tabs { display: flex; gap: 0.4rem; }
+.tabs button.active { background: var(--leaf-2); border-color: var(--leaf-2); color: #fff; font-weight: 600; }
+.soil-strip { display: flex; gap: 0.35rem; overflow-x: auto; padding-bottom: 0.25rem; margin-bottom: 0.75rem; }
+.soil-day { display: flex; flex-direction: column; align-items: center; min-width: 52px; padding: 0.35rem; border: 1px solid var(--line); border-radius: 8px; }
+.soil-day.past { opacity: 0.65; }
+.soil-day.today { outline: 2px solid var(--leaf-2); }
+.sow-grid { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
+.sow { padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); font-size: 0.9rem; }
+.sow.ready { background: #dcfce7; color: #14532d; border-color: #86efac; }
+.sow.soon { background: #fef3c7; color: #78350f; border-color: #fcd34d; }
+.sow.too_cold { background: #e0e7ff; color: #312e81; border-color: #c7d2fe; }
+.risk { font-weight: 600; font-size: 0.85rem; }
+.risk.high { color: var(--danger); }
+.risk.elevated { color: var(--warn); }
+.risk.watch { color: var(--info); }
+.field-today { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem 1rem; }
+
+/* ---------- Seed inventory & harvests ---------- */
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; letter-spacing: 0.02em; }
+.badge { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 0.12rem 0.5rem; border-radius: 999px; background: var(--line); white-space: nowrap; }
+.badge.active, .badge.ok, .badge.grade-a { background: #dcfce7; color: #14532d; }
+.badge.low, .badge.expiring, .badge.reorder, .badge.grade-b { background: #fef3c7; color: #78350f; }
+.badge.short, .badge.expired, .badge.grade-cull { background: #fee2e2; color: #7f1d1d; }
+.badge.depleted, .badge.retired, .badge.no_stock, .badge.unknown, .badge.grade-seconds { background: var(--line); color: var(--muted); }
+.tag { margin-left: 0.35rem; font-size: 0.7rem; padding: 0.05rem 0.35rem; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: color-mix(in srgb, var(--leaf-2) 7%, transparent); }
+.lot-detail { border-color: var(--leaf-2); }
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.75rem 1rem; margin: 0.5rem 0 1rem; }
+.detail-grid > div { display: flex; flex-direction: column; }
+.actions.wrap { flex-wrap: wrap; }
+.action-form { margin-top: 0.75rem; padding: 0.6rem; background: var(--bg); border-radius: 8px; }
+.dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
+.label-picker { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.5rem 0; }
+
+/* Asset labels: about 2-5/8 x 1 inch, 3 across (Avery 5160 / 8160 style) */
+.label-sheet { display: grid; grid-template-columns: repeat(3, 2.625in); gap: 0 0.125in; margin-top: 1rem; }
+.asset-label {
+  width: 2.625in; height: 1in; padding: 0.08in 0.12in; overflow: hidden;
+  border: 1px dashed var(--line); background: #fff; color: #111;
+  display: flex; flex-direction: column; justify-content: center; gap: 1px;
+}
+.asset-tag { font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 15pt; letter-spacing: 0.04em; }
+.asset-crop { font-weight: 600; font-size: 9pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asset-meta { font-size: 7pt; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media print {
+  @page { size: letter; margin: 0.5in 0.19in; }
+  body, :root { background: #fff !important; }
+  .no-print, .no-print * { display: none !important; }
+  .app { display: block; }
+  main { padding: 0; max-width: none; }
+  .stack > :not(.card), .card:not(:has(.label-sheet)) { display: none !important; }
+  .card { border: 0; padding: 0; background: #fff; }
+  .label-sheet { margin: 0; }
+  .asset-label { border: 0; }
+}

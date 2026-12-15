@@ -35,6 +35,50 @@ export function Dashboard({ profile }: { profile: Profile | null }) {
         />
       </div>
 
+      {data.field && (
+        <section className="card">
+          <div className="row">
+            <h2 className="grow">In the field today</h2>
+            <a href="#weather" className="small">Field conditions →</a>
+          </div>
+          <div className="field-today">
+            <div>
+              <div className="muted small">Soil</div>
+              <strong>
+                {data.field.soil_temp_now != null
+                  ? `${data.field.soil_temp_now.toFixed(0)}${data.field.temp_unit}`
+                  : "—"}
+              </strong>
+            </div>
+            <div>
+              <div className="muted small">Next spray window</div>
+              <strong>
+                {data.field.next_spray_window
+                  ? `${fmtShort(data.field.next_spray_window.start)}, ${new Date(
+                      data.field.next_spray_window.start,
+                    ).toLocaleTimeString(undefined, { hour: "numeric" })} (${data.field.next_spray_window.hours} h)`
+                  : "None in 3 days"}
+              </strong>
+            </div>
+            <div>
+              <div className="muted small">Disease risk (3 days)</div>
+              <strong className={data.field.disease_alerts.length ? "warn" : ""}>
+                {data.field.disease_alerts.length ? data.field.disease_alerts.join(", ") : "Low"}
+              </strong>
+            </div>
+            <div>
+              <div className="muted small">Soil warm enough for</div>
+              <strong>
+                {data.field.sow_ready.length
+                  ? data.field.sow_ready.slice(0, 6).join(", ") +
+                    (data.field.sow_ready.length > 6 ? ` +${data.field.sow_ready.length - 6}` : "")
+                  : "Nothing yet"}
+              </strong>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="card">
         <h2>Due today</h2>
         {data.tasks_due.length === 0 ? (

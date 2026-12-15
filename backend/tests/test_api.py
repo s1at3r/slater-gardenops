@@ -93,21 +93,27 @@ def test_weather_requires_location(client):
     assert client.get("/api/weather").status_code == 409
 
 
-def test_weather_parsing_and_rain_skip():
+def test_weather_parsing_converts_units_and_skips_watering():
     payload = {
-        "current": {"temperature_2m": 41.0, "relative_humidity_2m": 80},
+        "current": {"time": "2027-04-01T09:00", "temperature_2m": 5.0, "relative_humidity_2m": 80},
         "daily": {
-            "time": [(date(2027, 4, 1) + timedelta(days=i)).isoformat() for i in range(4)],
-            "temperature_2m_max": [55, 60, 62, 70],
-            "temperature_2m_min": [30, 38, 40, 45],
-            "precipitation_sum": [0.3, 0.4, 0.0, 0.0],
+            "time": [(date(2027, 3, 31) + timedelta(days=i)).isoformat() for i in range(5)],
+            "temperature_2m_max": [12, 13, 15, 16, 21],
+            "temperature_2m_min": [1, -1, 3, 4, 7],
+            "precipitation_sum": [0, 7.6, 10.2, 0, 0],
         },
     }
-    w = weather_svc.parse_forecast(payload, "imperial")
+    f = weather_svc.parse_forecast(payload)
+    assert f.today == date(2027, 4, 1)
+    assert [d.day for d in f.past_days()] == [date(2027, 3, 31)]
+    w = weather_svc.to_weather_out(f, "imperial")
+    assert w.current_temp == 41.0
+    assert w.days[0].day == date(2027, 4, 1)  # past day excluded from the forecast table
     assert w.frost_alert_dates == [date(2027, 4, 1)]
-    assert w.rain_next_3_days == 0.7
+    assert w.rain_next_3_days == 0.7  # 17.8 mm
     assert weather_svc.should_skip_watering(w)
     assert "skip" in w.watering_advice
+    assert weather_svc.to_weather_out(f, "metric").rain_next_3_days == 17.8
 
 
 def test_tasks_flag_rain_skip(client, monkeypatch):

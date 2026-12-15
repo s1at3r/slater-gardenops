@@ -9,6 +9,7 @@ from app.models import Bed, Crop, Planting
 from app.routers.crops import get_crop_or_404
 from app.schemas import PlantingIn, PlantingOut, PlantingUpdate, SuccessionIn
 from app.seed import get_profile
+from app.services.layout import plant_counts
 from app.services.planner import CropTiming, frost_date_for_season, plan_dates, succession_dates
 
 router = APIRouter(prefix="/api/plantings", tags=["plantings"])
@@ -17,7 +18,22 @@ router = APIRouter(prefix="/api/plantings", tags=["plantings"])
 def _out(p: Planting) -> PlantingOut:
     out = PlantingOut.model_validate(p)
     out.bed_name = p.bed.name if p.bed else None
+    counts = plant_counts(
+        bed_feet=p.bed_feet,
+        rows=p.rows or p.crop.rows_per_bed,
+        in_row_spacing_in=p.crop.spacing_in,
+        sow_method=p.crop.sow_method,
+        germination_pct=p.crop.germination_pct,
+    )
+    out.plants, out.seeds_or_cells = counts.plants, counts.seeds_or_cells
     return out
+
+
+def _default_bed_feet(db: Session, planting: Planting) -> None:
+    """A planting with a bed but no bed-feet takes the whole bed."""
+    if planting.bed_feet is None and planting.bed_id is not None:
+        bed = db.get(Bed, planting.bed_id)
+        planting.bed_feet = bed.length_ft if bed else None
 
 
 def _timing(crop: Crop) -> CropTiming:
@@ -86,6 +102,7 @@ def create_planting(body: PlantingIn, db: Session = Depends(get_db)):
     data = body.model_dump(exclude={"auto_schedule"})
     data["season"] = data["season"] or (body.plant_out_date or date.today()).year
     planting = Planting(**data)
+    _default_bed_feet(db, planting)
     if body.auto_schedule:
         _fill_dates(db, planting, crop)
     db.add(planting)
@@ -107,9 +124,12 @@ def create_succession(body: SuccessionIn, db: Session = Depends(get_db)):
             bed_id=body.bed_id,
             season=when.year,
             quantity=body.quantity,
+            bed_feet=body.bed_feet,
+            rows=body.rows,
             plant_out_date=when,
             notes=f"Succession {i + 1} of {body.count}",
         )
+        _default_bed_feet(db, p)
         _fill_dates(db, p, crop)
         db.add(p)
         created.append(p)

@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import Crop
+from app.models import Crop, HarvestRecord, SeedLot
 from app.schemas import CropIn, CropOut
 
 router = APIRouter(prefix="/api/crops", tags=["crops"])
@@ -44,5 +44,8 @@ def delete_crop(crop_id: int, db: Session = Depends(get_db)):
     crop = get_crop_or_404(db, crop_id)
     if crop.plantings:
         raise HTTPException(status.HTTP_409_CONFLICT, "Crop is used by plantings")
+    for model, what in ((SeedLot, "seed lots"), (HarvestRecord, "harvest records")):
+        if db.scalar(select(model.id).where(model.crop_id == crop_id).limit(1)) is not None:
+            raise HTTPException(status.HTTP_409_CONFLICT, f"Crop has {what}")
     db.delete(crop)
     db.commit()

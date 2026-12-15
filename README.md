@@ -1,8 +1,10 @@
 # 🌱 Slater GardenOps
 
-**Self-hosted garden management for home growers and homesteads.** Plan your crops around your
-frost dates, keep a log of watering and feeding, see the weather that matters to your garden, and
-watch your greenhouse sensors, all from one app that runs on your own hardware.
+**Self-hosted garden and market-farm management.** Plan crops around your frost dates and bed-feet,
+keep a log of watering and feeding, see the field conditions that drive your decisions (soil
+temperature, degree days, disease risk, spray windows), and watch your greenhouse sensors, all
+from one app that runs on your own hardware. It scales from a few backyard beds to a market
+garden with fields of 100-foot beds.
 
 GardenOps started on a family homestead and is shared under the MIT license so anyone can run it,
 adapt it, and help improve it.
@@ -11,12 +13,14 @@ adapt it, and help improve it.
 
 | Area | What it does |
 | --- | --- |
-| **Beds** | Track raised beds, in-ground plots, containers and greenhouse benches with size, irrigation and soil notes. |
-| **Crop planner** | A crop library with seed-packet timings. Pick a crop and GardenOps works out when to start seeds indoors, plant out and expect a harvest from *your* last-frost date. Supports succession planting and shows the season as a timeline. |
+| **Fields & beds** | Organize growing space as field → block → bed, measured in bed-feet. Lay out a run of identical beds in one step (e.g. 12 beds of 100 ft × 30 in) and see how much space is in use. Raised beds, containers and greenhouse benches work too. |
+| **Crop planner** | A crop library with seed-packet timings, rows per bed and spacing. Pick a crop and GardenOps works out when to start seeds indoors, plant out and expect a harvest from *your* last-frost date, plus how many plants fit in the bed-feet and how many seeds or plug cells to start. Supports succession planting and shows the season as a timeline. |
+| **Seed inventory** | Seed lots managed like IT assets: auto-assigned tags (`SEED-00042`), storage location, vendor and lot number, packed-for year and viability, and a lifecycle state (active, expiring, expired, depleted, retired). Stock changes only through an append-only ledger (receive, sow, adjust, dispose, physical count, germination test), so every change is audited. Compares stock to what this season's planned plantings need, issues seed to a planting oldest-lot-first, and prints asset labels. See [docs/seed-inventory.md](docs/seed-inventory.md). |
+| **Harvests** | Log harvests by planting or crop with grade, destination (market, CSA, wholesale…) and price. Season reports show yield and **revenue per bed-foot** by crop, cull rates, and revenue by destination. |
 | **Water & feed** | Log watering, fertilizing (with N-P-K), amendments, pest control, pruning and harvests. Set recurring schedules ("water bed 2 every 3 days") and see what's due or overdue. |
-| **Weather** | 10-day forecast from [Open-Meteo](https://open-meteo.com/) (free, no API key), frost alerts, and watering advice. Watering tasks are flagged as skippable when rain is coming. |
+| **Weather & field conditions** | From [Open-Meteo](https://open-meteo.com/) (free, no API key): a 10-day forecast, frost alerts and watering advice, plus **soil temperature** with a ready-to-sow list per crop, **growing degree days** for the season and since each planting, **disease risk** (late blight by the Hutton criteria, downy mildew and leaf-spot screening from wet hours), and **spray windows** (daylight, calm but not dead-calm wind, no rain for 4 hours). |
 | **Greenhouse** | Temperature, humidity, soil moisture and light from ESP32, Raspberry Pi or any MQTT/HTTP device, with history charts and alerts for cold, heat and humidity. |
-| **Dashboard** | Today's tasks, what to sow or harvest in the next three weeks, and greenhouse status at a glance. |
+| **Dashboard** | Today's field conditions, tasks, what to sow or harvest in the next three weeks, and greenhouse status at a glance. |
 
 ## Quick start
 
@@ -99,11 +103,19 @@ docs/             Guides for sensors, Kubernetes and the architecture
 
 Ideas we'd love help with. Open an issue to discuss before starting on a big one.
 
-- [ ] Database migrations with Alembic
+- [ ] Plan backward from sales: weekly harvest targets → succession schedule and seed order
+- [x] Harvest logs with grade and destination; revenue per bed-foot by crop
+- [x] Seed inventory with asset tags, ledger, counts and germination tests
+- [ ] CSA share counts and wholesale / restaurant orders
+- [ ] Seed cost and labor cost per bed-foot (true profit per crop)
+- [ ] QR codes on asset labels and a phone scanning view
+- [ ] Food-safety (GAP) and organic-certification input records; labor hours
+- [ ] Pluggable weather providers (NWS alerts, MyRadar, on-farm weather stations)
+- [ ] Database migrations with Alembic (new columns are already added automatically on startup)
 - [ ] User accounts and authentication (currently designed for a trusted home network)
 - [ ] Crop rotation suggestions by plant family across seasons
 - [ ] Visual bed layout / square-foot planner
-- [ ] Harvest yield reports and season-over-season comparisons
+- [ ] Season-over-season comparisons of yield and degree days
 - [ ] Notifications (email, ntfy, Home Assistant) for frost, overdue tasks and greenhouse alerts
 - [ ] Irrigation control: open a valve or relay when a watering task is due
 - [ ] Seed inventory with germination tracking

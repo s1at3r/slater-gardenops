@@ -1,5 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { api, type Bed, type Crop, type Planting, type PlantingStatus, type Profile } from "../api";
+import {
+  api, type Bed, type Crop, type Planting, type PlantingStatus, type Profile, type SowFromInventory,
+} from "../api";
 import { fmtDate, label, todayIso, useApi } from "../hooks";
 
 const STATUSES: PlantingStatus[] = [
@@ -13,14 +15,19 @@ export function Planner({ profile }: { profile: Profile | null }) {
   const beds = useApi<Bed[]>("/api/beds");
   const plantings = useApi<Planting[]>(`/api/plantings?season=${season}`);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const [cropId, setCropId] = useState("");
   const [bedId, setBedId] = useState("");
   const [qty, setQty] = useState("");
+  const [bedFeet, setBedFeet] = useState("");
+  const [rows, setRows] = useState("");
   const [plantOut, setPlantOut] = useState("");
   const [succession, setSuccession] = useState(false);
   const [count, setCount] = useState("4");
   const [intervalDays, setIntervalDays] = useState("14");
+
+  const selectedCrop = crops.data?.find((c) => String(c.id) === cropId);
 
   async function add(e: FormEvent) {
     e.preventDefault();
@@ -35,6 +42,8 @@ export function Planner({ profile }: { profile: Profile | null }) {
           count: Number(count),
           interval_days: Number(intervalDays),
           quantity: qty ? Number(qty) : null,
+          bed_feet: bedFeet ? Number(bedFeet) : null,
+          rows: rows ? Number(rows) : null,
         });
       } else {
         await api.post("/api/plantings", {
@@ -43,10 +52,13 @@ export function Planner({ profile }: { profile: Profile | null }) {
           season,
           quantity: qty ? Number(qty) : null,
           plant_out_date: plantOut || null,
+          bed_feet: bedFeet ? Number(bedFeet) : null,
+          rows: rows ? Number(rows) : null,
         });
       }
       setQty("");
       setPlantOut("");
+      setBedFeet("");
       await plantings.reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -56,6 +68,20 @@ export function Planner({ profile }: { profile: Profile | null }) {
   async function update(p: Planting, changes: Partial<Planting>) {
     await api.patch(`/api/plantings/${p.id}`, changes);
     await plantings.reload();
+  }
+
+  async function sowFromInventory(p: Planting) {
+    try {
+      const r = await api.post<SowFromInventory>(`/api/seeds/sow-planting/${p.id}`, {});
+      const tags = r.transactions.map((t) => t.asset_tag).join(", ");
+      setNotice(
+        `Issued ${r.seeds_issued.toLocaleString()} seeds from ${tags}` +
+          (r.shortfall ? `. Short by ${r.shortfall.toLocaleString()}; check in more seed.` : "."),
+      );
+      await plantings.reload();
+    } catch (err) {
+      setNotice(`Couldn't sow from inventory: ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   async function remove(p: Planting) {
@@ -94,7 +120,15 @@ export function Planner({ profile }: { profile: Profile | null }) {
               {beds.data?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
           </label>
-          <label>Quantity<input type="number" min="1" value={qty} onChange={(e) => setQty(e.target.value)} /></label>
+          <label>Bed-feet (blank = whole bed)<input type="number" step="any" min="1" value={bedFeet} onChange={(e) => setBedFeet(e.target.value)} /></label>
+          <label>
+            Rows per bed
+            <input
+              type="number" min="1" max="12" value={rows} onChange={(e) => setRows(e.target.value)}
+              placeholder={selectedCrop?.rows_per_bed ? `${selectedCrop.rows_per_bed} (crop default)` : ""}
+            />
+          </label>
+          <label>Quantity (optional)<input type="number" min="1" value={qty} onChange={(e) => setQty(e.target.value)} /></label>
           <label>
             {succession ? "First plant-out / sow date" : "Plant-out / sow date (optional)"}
             <input type="date" value={plantOut} onChange={(e) => setPlantOut(e.target.value)} />
@@ -123,13 +157,14 @@ export function Planner({ profile }: { profile: Profile | null }) {
           <button onClick={() => setSeason(thisYear)}>This year</button>
           <button onClick={() => setSeason(season + 1)}>→</button>
         </div>
+        {notice && <div className="banner">{notice}</div>}
         <Timeline plantings={plantings.data ?? []} season={season} />
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Crop</th><th>Bed</th><th>Start indoors</th><th>Plant out / sow</th>
-                <th>Harvest</th><th>Status</th><th />
+                <th>Crop</th><th>Bed</th><th>Bed-ft</th><th>Plants</th><th>Start indoors</th>
+                <th>Plant out / sow</th><th>Harvest</th><th>Status</th><th />
               </tr>
             </thead>
             <tbody>
@@ -141,6 +176,15 @@ export function Planner({ profile }: { profile: Profile | null }) {
                     {p.notes ? <div className="muted small">{p.notes}</div> : null}
                   </td>
                   <td>{p.bed_name ?? <span className="muted">—</span>}</td>
+                  <td>{p.bed_feet ?? "—"}</td>
+                  <td className="nowrap">
+                    {p.plants != null ? p.plants.toLocaleString() : "—"}
+                    {p.seeds_or_cells != null && (
+                      <div className="muted small">
+                        {p.seeds_or_cells.toLocaleString()} {p.crop.sow_method === "transplant" ? "cells" : "seeds"}
+                      </div>
+                    )}
+                  </td>
                   <td className="nowrap">{fmtDate(p.start_indoors_date)}</td>
                   <td className="nowrap">{fmtDate(p.plant_out_date)}</td>
                   <td className="nowrap">{fmtDate(p.expected_harvest_date)}</td>
@@ -149,7 +193,14 @@ export function Planner({ profile }: { profile: Profile | null }) {
                       {STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}
                     </select>
                   </td>
-                  <td><button className="danger" onClick={() => remove(p)}>✕</button></td>
+                  <td className="nowrap">
+                    {p.status === "planned" && p.seeds_or_cells != null && (
+                      <button onClick={() => sowFromInventory(p)} title="Check seed out of inventory, oldest lot first">
+                        Sow from inventory
+                      </button>
+                    )}{" "}
+                    <button className="danger" onClick={() => remove(p)}>✕</button>
+                  </td>
                 </tr>
               ))}
             </tbody>
