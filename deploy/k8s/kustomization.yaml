@@ -1,0 +1,34 @@
+# Deploy to Rancher Desktop's built-in Kubernetes (k3s) or any cluster:
+#   kubectl apply -k deploy/k8s
+# See docs/kubernetes.md for building the images locally first.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: gardenops
+
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - mosquitto.yaml
+  - api.yaml
+  - web.yaml
+  - ingress.yaml
+
+secretGenerator:
+  - name: gardenops-db
+    literals:
+      - POSTGRES_PASSWORD=change-me  # override for anything beyond a home lab
+
+configMapGenerator:
+  - name: mosquitto-config
+    files:
+      - mosquitto.conf  # kept beside this file (kustomize only reads files under deploy/k8s)
+
+# Images built locally with `nerdctl -n k8s.io build` or Rancher Desktop's dockerd are
+# visible to k3s directly. To use published images instead, change newName/newTag here.
+images:
+  - name: gardenops-api
+    newName: slater-gardenops-api
+    newTag: dev
+  - name: gardenops-web
+    newName: slater-gardenops-web
+    newTag: dev

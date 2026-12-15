@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an idea for GardenOps
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do in your garden?
+      description: Describe the problem or routine first; we'll work out the feature together.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd be willing to help build this

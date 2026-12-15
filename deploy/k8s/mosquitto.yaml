@@ -1,0 +1,43 @@
+# LoadBalancer so sensors on your home network can reach the broker.
+# On Rancher Desktop (k3s), ServiceLB exposes port 1883 on your Mac's address.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mqtt
+spec:
+  type: LoadBalancer
+  selector: { app: mqtt }
+  ports:
+    - port: 1883
+      targetPort: 1883
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mqtt
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: mqtt }
+  template:
+    metadata:
+      labels: { app: mqtt }
+    spec:
+      containers:
+        - name: mosquitto
+          image: eclipse-mosquitto:2
+          ports:
+            - containerPort: 1883
+          volumeMounts:
+            - name: config
+              mountPath: /mosquitto/config/mosquitto.conf
+              subPath: mosquitto.conf
+            - { name: data, mountPath: /mosquitto/data }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+      volumes:
+        - name: config
+          configMap: { name: mosquitto-config }
+        - name: data
+          emptyDir: {}

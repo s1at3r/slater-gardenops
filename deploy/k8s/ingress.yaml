@@ -1,0 +1,18 @@
+# Rancher Desktop ships Traefik as its ingress controller.
+# *.localhost resolves to your own machine, so open http://gardenops.localhost
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gardenops
+spec:
+  rules:
+    - host: gardenops.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
